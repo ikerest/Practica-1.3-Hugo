@@ -22,13 +22,13 @@ La idea principal con la que me quedo de esta práctica es cómo funciona realme
 He partido de la estructura que ya hice en la P1.2 (con la portada, las páginas de *Sobre mí* y *Contacto*, los parciales de cabecera y pie de página en `layouts/partials/`, el blog y el estilo de terminal en `static/css/style.css`). Antes de tocar nada he comprobado en local que todo seguía viéndose bien.
 
 ### 2. Cambiar la configuración a `hugo.toml` para GitHub Pages
-Siguiendo el guion de la práctica, he pasado la configuración a `hugo.toml` para indicarle a Hugo la URL pública final con la subruta del repositorio (`baseURL`), y sobre todo el `publishDir = "html"`, para que al compilar guarde toda la web dentro de la carpeta `html/` (en lugar de `public/`):
+Siguiendo el guion de la práctica, he pasado la configuración a `hugo.toml` para indicarle a Hugo la URL pública final con la subruta del repositorio (`baseURL`), y `publishDir = "."`, para que al compilar genere la web directamente en la raíz del repositorio (en lugar de `public/`):
 
 ```toml
 baseURL = "https://ikerest.github.io/Practica-1.3-Hugo/"
 languageCode = "es"
 title = "Iker Estebaranz · Laboratorio IAW (2º ASIR)"
-publishDir = "html"
+publishDir = "."
 disableKinds = ["taxonomy", "term"]
 
 [params]
@@ -37,7 +37,7 @@ disableKinds = ["taxonomy", "term"]
   github = "https://github.com/ikerest"
 ```
 
-También he creado el archivo vacío `static/.nojekyll` para que, al generar la carpeta `html/`, se copie dentro y GitHub no intente procesar la web con Jekyll.
+También he creado el archivo vacío `static/.nojekyll` para que, al generar el sitio en la raíz, se copie `.nojekyll` junto al resto de archivos y GitHub no intente procesar la web con Jekyll.
 
 ### 3. Corregir las rutas del CSS y los enlaces con `relURL`
 En la P1.2 tenía puestas rutas como `/css/style.css` o `/posts/` directamente en las plantillas porque en Nginx colgaba todo de la raíz `/`. Al subirlo a GitHub Pages bajo la subruta `/Practica-1.3-Hugo/`, si dejaba eso así se iban a romper los estilos y los enlaces del menú.
@@ -47,17 +47,19 @@ Para solucionarlo (apoyándome en la IA para ver cómo funcionaba exactamente la
 ### 4. Personalizar título, descripción y nueva entrada en el blog
 En el último paso de la guía he añadido el parámetro `description` en `hugo.toml` y he metido la etiqueta `<meta name="description" content="{{ .Site.Params.description }}">` en el `header.html`. Además, he aprovechado para añadir una tercera entrada en el blog (`content/posts/despliegue-github-pages.md`) resumiendo qué es una página web estática y los pasos de este despliegue.
 
-### 5. Generar `html/` y subir los cambios con Git
-Cada vez que he hecho cambios he ejecutado:
+### 5. Generar el sitio en la raíz y subir los cambios con Git
+Cada vez que hago cambios ejecuto simplemente:
 
 ```bash
-hugo --cleanDestinationDir
+hugo
 ```
 
-Con esto se actualiza la carpeta `html/` con todo el sitio compilado (sin borradores) listo para que GitHub Pages lo sirva desde la rama `main` y la carpeta `/html`.
+Con `publishDir = "."`, es importante **no** usar `--cleanDestinationDir` para no borrar los directorios fuente (`content/`, `layouts/`, `static/`, etc.). Al ejecutar `hugo`, se actualiza el sitio compilado en la raíz del repositorio listo para que GitHub Pages lo sirva desde la rama `main` y la ruta `/ (root)`.
+
+> **Nota sobre el historial:** El proyecto se inició el 5 de noviembre compilando en `html/` y `docs/`, y posteriormente se adaptó a la versión actualizada de la guía generando el sitio directamente en la raíz (`publishDir = "."` y `main` + `/ (root)`) manteniendo todo el historial original de commits.
 
 ---
 
 ## Nota sobre el uso de IA
 
-Igual que en la práctica P1.2, quiero dejar claro que para las partes más complicadas de código —como el diseño CSS estilo terminal (`static/css/style.css`), la sintaxis de las plantillas de Hugo (`relURL`, `RelPermalink`, variables de `.Site.Params`) y estructurar el texto de los posts del blog— me he apoyado en la IA (Gemini), ya que la programación y el diseño web no son mi fuerte. Eso sí, toda la configuración del despliegue, entender por qué hay que compilar en `html/` y las pruebas las he ido siguiendo paso a paso con la guía.
+Igual que en la práctica P1.2, quiero dejar claro que para las partes más complicadas de código —como el diseño CSS estilo terminal (`static/css/style.css`), la sintaxis de las plantillas de Hugo (`relURL`, `RelPermalink`, variables de `.Site.Params`) y estructurar el texto de los posts del blog— me he apoyado en la IA (Gemini), ya que la programación y el diseño web no son mi fuerte. Eso sí, toda la configuración del despliegue, entender por qué hay que compilar en la raíz para GitHub Pages (`main` + `/ (root)`) y las pruebas las he ido siguiendo paso a paso con la guía.
